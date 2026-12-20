@@ -89,9 +89,40 @@ main{padding:26px 0 40px}
 .add.in{background:var(--gold);color:#1d1404}
 .more{display:block;margin:22px auto 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 26px;min-height:46px;font-weight:700}
 .empty{grid-column:1/-1;padding:40px 20px;text-align:center;color:var(--mut)}
+.tools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.cats button{flex:none;display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:40px;font-weight:700;font-size:14px}
+.cats button.on{background:var(--em);color:#fff;border-color:var(--em)}
+.sort{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font-weight:700;font-size:14px}
+.qs{display:flex;align-items:center;gap:4px;background:var(--gold);border-radius:12px;padding:3px}
+.qs button{width:38px;height:38px;border:0;border-radius:9px;background:rgb(255 255 255/.35);color:#1d1404;font-weight:800;font-size:18px}
+.qs span{min-width:28px;text-align:center;font-weight:800;color:#1d1404}
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:-30px auto 0;position:relative}
+.trust div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgb(6 57 44/.1)}
+.trust svg{flex:none}
+.trust b{display:block;font-size:15px}
+.trust span{font-size:13px;color:var(--mut)}
+.toast{position:fixed;left:50%;top:76px;translate:-50% -20px;opacity:0;z-index:10;background:var(--em);color:#fff;border:1px solid var(--gold);border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:0 10px 30px rgb(0 0 0/.25);transition:.25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;translate:-50% 0}
+@keyframes bump{40%{transform:scale(1.35)}}
+.bump{animation:bump .35s}
+@keyframes pop{from{transform:scale(.97);opacity:.6}}
+.card{animation:pop .25s}
+.thanks{position:fixed;inset:0;z-index:11;background:rgb(3 33 26/.92);display:grid;place-items:center;padding:20px}
+.thanks[hidden]{display:none}
+.thanks div{background:var(--card);border-radius:24px;padding:30px 24px;max-width:400px;text-align:center;border:1px solid var(--gold)}
+.thanks h2{font-size:28px;margin:14px 0 8px}
+.thanks p{color:var(--mut);margin:0 0 18px}
+.thanks button{width:100%}
 </style>
+<div class="wrap"><div class="trust">
+<div><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--gold2)" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><p style="margin:0"><b>Расондан ба хона</b><span>Дар саросари Душанбе</span></p></div>
+<div><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--gold2)" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><p style="margin:0"><b>Пардохт бо Душанбе Сити</b><span>Зуд ва бехатар</span></p></div>
+<div><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--gold2)" stroke-width="1.8"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><p style="margin:0"><b>Доруҳои босифат</b><span>Аз таъминкунандагони расмӣ</span></p></div>
+</div></div>
 <main class="wrap">
 <div class="bar"><h2 id="title">Ҳамаи доруҳо</h2><span class="note" id="found"></span></div>
+<div class="tools"><div class="cats" id="cats"></div><select class="sort" id="sort" aria-label="Тартиб"><option value="">Мувофиқтарин</option><option value="up">Аввал арзон</option><option value="down">Аввал гарон</option><option value="az">Аз А то Я</option></select></div>
 <p class="hint" id="hint"></p>
 <div class="grid" id="list"></div>
 <button class="more" id="more" hidden>Боз нишон диҳед</button>
@@ -160,6 +191,8 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 .btn.dis{opacity:.45;pointer-events:none}
 .copy{background:none;color:var(--mut);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700}
 </style>
+<div class="toast" id="toast" role="status"></div>
+<div class="thanks" id="thanks" hidden><div><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1fa855" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><h2>Ташаккур!</h2><p>Фармоиши шумо ба WhatsApp фиристода шуд. Мо пардохтро месанҷем ва ба зудӣ бо шумо дар тамос мешавем.</p><button class="btn paybtn" id="newOrder" type="button">Фармоиши нав</button></div></div>
 <div class="fab" id="fab" hidden><span id="fabTxt"></span><button id="fabBtn">Сабад</button></div>
 <div class="dlg" id="dlg" hidden>
 <div class="panel" role="dialog" aria-label="Сабад">
@@ -236,20 +269,30 @@ const FORMS=[[/таб|драж/,'Ҳаб','pill'],[/капс/,'Капсула','c
 const ICONS={pill:'<ellipse cx="12" cy="12" rx="9" ry="6" transform="rotate(-35 12 12)"/><path d="m7 15 10-6" />',caps:'<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="m10.3 14.6 3.6-5.2"/>',amp:'<path d="M10 3h4v3l2 3v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/><path d="M8 13h8"/>',bottle:'<path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3z"/><path d="M7 12h10"/>',drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',tube:'<path d="M5 9h10l4 3-4 3H5z"/><path d="M19 12h2"/>',spray:'<rect x="7" y="9" width="8" height="12" rx="2"/><path d="M9 9V6h4v3M15 6h3M15 4l3-1M15 8l3 1"/>',supp:'<path d="M8 20V10a4 4 0 0 1 8 0v10z"/>',powder:'<path d="M6 4h12l-1 16H7z"/><path d="M6.5 9h11"/>',box:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M4 11h16M9 4h6v3H9z"/>'};
 function formOf(n){const l=n.toLowerCase();for(const f of FORMS)if(f[0].test(l))return f;return [0,'Маҳсулот','box']}
 
+function ctl(i){const c=cart[i];return c?`<div class="qs" data-i="${i}"><button data-m="${i}" aria-label="Кам">−</button><span>${c}</span><button data-p="${i}" aria-label="Зиёд">+</button></div>`:`<button class="add" data-i="${i}">Ба сабад</button>`}
 function card(i){
-  const p=all[i],c=cart[i],f=formOf(p[0]);
-  return `<div class="card"><div class="ct"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--gold2)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[f[2]]}</svg></div><div><h3>${esc(p[0])}</h3><div class="form">${f[1]}</div></div></div><div class="row"><span class="price">${p[1].toFixed(2).replace('.',',')} <small>сомонӣ</small></span><button class="add${c?' in':''}" data-i="${i}">${c?'Дар сабад · '+c:'Ба сабад'}</button></div></div>`;
+  const p=all[i],f=formOf(p[0]);
+  return `<div class="card"><div class="ct"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--gold2)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[f[2]]}</svg></div><div><h3>${esc(p[0])}</h3><div class="form">${f[1]}</div></div></div><div class="row"><span class="price">${p[1].toFixed(2).replace('.',',')} <small>сомонӣ</small></span><span class="ctl" id="c${i}">${ctl(i)}</span></div></div>`;
 }
+let cat='',sort='';
+const CATS=[['','Ҳама','box'],...FORMS.map(f=>[f[2],f[1],f[2]])];
 function render(){
   const q=$('q').value.trim();
   shown=search(q);
-  $('title').textContent=q?'Натиҷаҳо':'Ҳамаи доруҳо';
+  if(cat)shown=shown.filter(i=>formOf(all[i][0])[2]===cat);
+  if(sort==='up')shown=[...shown].sort((a,b)=>all[a][1]-all[b][1]);
+  if(sort==='down')shown=[...shown].sort((a,b)=>all[b][1]-all[a][1]);
+  if(sort==='az')shown=[...shown].sort((a,b)=>all[a][0].localeCompare(all[b][0],'ru'));
+  $('title').textContent=q?'Натиҷаҳо':cat?CATS.find(c=>c[0]===cat)[1]:'Ҳамаи доруҳо';
   $('found').textContent=shown.length+' дору';
   const exact=q&&shown.length&&norm(all[shown[0]][0]).includes(norm(q));
   $('hint').innerHTML=q&&shown.length&&!exact?'Шояд шумо <b>'+esc(all[shown[0]][0])+'</b>-ро меҷустед. Инҳо монандтаринҳоянд:':'';
   $('list').innerHTML=shown.length?shown.slice(0,limit).map(card).join(''):'<div class="empty">Ҳеҷ чизи монанд ёфт нашуд. Танҳо 3–4 ҳарфи аввали номро нависед.</div>';
   $('more').hidden=shown.length<=limit;
 }
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1600)}
+function bump(){for(const id of['cartCount','fab']){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
+function setQty(i,n){if(n>0)cart[i]=n;else delete cart[i];save();const e=$('c'+i);if(e)e.innerHTML=ctl(i);cartView()}
 function cartView(){
   const ks=Object.keys(cart).filter(k=>all[k]);
   const cnt=ks.reduce((a,k)=>a+cart[k],0);let s=0;
@@ -269,8 +312,16 @@ function orderText(){
   return ['Фармоиш аз Дорухона онлайн',...lines,'Ҳамагӣ: '+fmt(s),'Пардохт: тавассути Душанбе Сити анҷом дода шуд (чек замима мешавад)','Ном: '+$('cname').value,'Телефон: '+$('cphone').value,'Суроға: '+$('caddr').value].join('\n');
 }
 const open=()=>{$('dlg').hidden=false;cartView()},close=()=>{$('dlg').hidden=true;cartView()};
-$('list').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const i=b.dataset.i;cart[i]=(cart[i]||0)+1;save();b.classList.add('in');b.textContent='Дар сабад · '+cart[i];cartView()});
-$('items').addEventListener('click',e=>{const u=e.target.dataset.u,d=e.target.dataset.d;if(u)cart[u]++;if(d&&--cart[d]<=0)delete cart[d];save();cartView();render()});
+$('list').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.classList.contains('add')){const i=t.dataset.i;setQty(i,1);toast('✓ '+all[i][0]+' ба сабад илова шуд');bump()}
+  else if(t.dataset.p){setQty(t.dataset.p,cart[t.dataset.p]+1);bump()}
+  else if(t.dataset.m){setQty(t.dataset.m,cart[t.dataset.m]-1)}});
+$('cats').innerHTML=CATS.map(c=>`<button type="button" data-c="${c[0]}" class="${c[0]?'':'on'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[c[2]]}</svg>${c[1]}</button>`).join('');
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;for(const x of $('cats').children)x.classList.toggle('on',x===b);limit=40;render()});
+$('sort').addEventListener('change',e=>{sort=e.target.value;limit=40;render()});
+$('send').addEventListener('click',()=>setTimeout(()=>{$('thanks').hidden=false},600));
+$('newOrder').addEventListener('click',()=>{cart={};save();$('thanks').hidden=true;close();render()});
+$('items').addEventListener('click',e=>{const u=e.target.dataset.u,d=e.target.dataset.d;if(u)setQty(u,cart[u]+1);if(d)setQty(d,cart[d]-1)});
 let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{limit=40;render()},120)});
 $('sf').addEventListener('submit',e=>{e.preventDefault();$('q').blur();$('title').scrollIntoView({behavior:'smooth'})});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('q').value=b.textContent;limit=40;render();$('title').scrollIntoView({behavior:'smooth'})});
