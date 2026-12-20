@@ -114,7 +114,7 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 <h2>Фармоиш дар се қадам</h2>
 <div class="steps">
 <div class="step"><b>1</b><h3>Доруро ёбед</h3><p>Номро нависед ва ба сабад андозед.</p></div>
-<div class="step"><b>2</b><h3>Пардохт кунед</h3><p>Маблағро бо Душанбе Сити ба рақами 02 02 778 78 гузаронед.</p></div>
+<div class="step"><b>2</b><h3>Пардохт кунед</h3><p>Дар сабад «Пардохт кардан»-ро пахш кунед. Маблағ худкор гузошта мешавад.</p></div>
 <div class="step"><b>3</b><h3>Ба WhatsApp фиристед</h3><p>Фармоиш ва акси чекро ба 02 02 778 78 фиристед. Мо тасдиқ мекунем.</p></div>
 </div></div></section>
 <p class="rx">Доруҳои дорухатӣ танҳо бо дорухати табиб дода мешаванд. Нархҳо бо сомонӣ мебошанд ва метавонанд тағйир ёбанд.</p>
@@ -137,15 +137,28 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 .it .n{font-weight:700;font-size:15px}
 .qty{display:flex;align-items:center;gap:8px}
 .qty button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:18px}
-.pf{padding:16px 18px 24px;display:grid;gap:10px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.pf{padding:8px 18px 28px;display:grid;gap:12px}
 .pf input{border:1px solid var(--line);border-radius:12px;padding:13px;font-size:16px;background:var(--card);color:var(--ink)}
-.sum{display:flex;justify-content:space-between;font-weight:800;font-size:22px;padding:6px 0}
-.pay{display:grid;gap:6px;background:var(--soft);border:1px solid var(--gold);border-radius:16px;padding:14px}
-.payn{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.payn span{font-size:24px;font-weight:800}
-.send{display:block;text-align:center;background:#1fa855;color:#fff;border-radius:14px;padding:15px;font-weight:800;text-decoration:none}
-.copy{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700}
-.lab{font-weight:800;margin-top:6px}
+.total{background:linear-gradient(150deg,#06392c,#0d5a45);color:#fff;border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.total span{color:#bfe0d4}
+.total b{font-size:28px;font-weight:800;color:var(--gold)}
+.warn{display:flex;gap:10px;align-items:flex-start;background:light-dark(#fff7e3,#2a2210);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;font-size:15px;font-weight:600}
+.warn i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#1d1404;display:grid;place-items:center;font-weight:800}
+.st{display:grid;grid-template-columns:36px 1fr;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.st>b{grid-row:span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);font-weight:800}
+.st h3{font-size:16px}
+.st p{margin:0;font-size:14px;color:var(--mut)}
+.st .btn{grid-column:1/-1;margin-top:8px}
+.st.on{border-color:var(--gold);box-shadow:0 0 0 3px rgb(201 162 77/.25)}
+.st.on>b{background:var(--gold);color:#1d1404}
+.st.done>b{background:#1fa855;color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;min-height:54px;padding:0 16px;font-weight:800;font-size:17px;text-decoration:none;border:0}
+.paybtn{background:linear-gradient(180deg,#e2c27a,#c9a24d);color:#1d1404;box-shadow:0 8px 22px rgb(201 162 77/.35)}
+.send{background:#1fa855;color:#fff}
+.send.off{background:var(--soft);color:var(--mut);pointer-events:none}
+.btn.dis{opacity:.45;pointer-events:none}
+.copy{background:none;color:var(--mut);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700}
 </style>
 <div class="fab" id="fab" hidden><span id="fabTxt"></span><button id="fabBtn">Сабад</button></div>
 <div class="dlg" id="dlg" hidden>
@@ -154,14 +167,16 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 <div class="scrollp">
 <div class="items" id="items"></div>
 <div class="pf">
-<div class="sum"><span>Ҳамагӣ</span><span id="sum">0 с.</span></div>
+<div class="total"><span>Ҳамагӣ барои пардохт</span><b id="sum">0 с.</b></div>
+<div class="warn"><i>!</i><span>Фармоиш танҳо <u>пас аз пардохт</u> қабул мешавад. Аввал пардохт кунед, баъд фармоишро ба WhatsApp фиристед.</span></div>
 <input id="cname" placeholder="Номи шумо" autocomplete="name">
 <input id="cphone" type="tel" placeholder="Телефон" autocomplete="tel">
 <input id="caddr" placeholder="Суроға барои расондан" autocomplete="street-address">
-<div class="pay"><b>1. Пардохт бо Душанбе Сити</b><span>Маблағи <b id="sum2">0 с.</b>-ро тавассути барномаи Душанбе Сити ба ин рақам гузаронед:</span><div class="payn"><span>02 02 778 78</span><button class="copy" id="copyNum" type="button">Нусхаи рақам</button></div></div>
-<div class="lab">2. Пас аз пардохт фармоишро фиристед</div>
-<a class="send" id="send" href="#" target="_blank" rel="noopener">Ман пардохт кардам: фиристодан бо WhatsApp</a>
-<span class="note">WhatsApp: 02 02 778 78. Акси чеки пардохтро низ дар WhatsApp фиристед.</span>
+<div class="st on" id="st1"><b>1</b><h3>Пардохт бо Душанбе Сити</h3><p>Маблағ худкор гузошта мешавад</p>
+<a class="btn paybtn" id="payBtn" href="#" target="_blank" rel="noopener">Пардохт кардан · <span id="sum2">0 с.</span></a></div>
+<div class="st" id="st2"><b>2</b><h3>Фармоишро фиристед</h3><p>Акси чеки пардохтро низ замима кунед</p>
+<a class="btn send off" id="send" href="#" target="_blank" rel="noopener">Ман пардохт кардам: WhatsApp</a></div>
+<span class="note">WhatsApp: 02 02 778 78</span>
 <button class="copy" id="copy" type="button">Нусхаи фармоиш</button>
 </div>
 </div>
@@ -171,6 +186,9 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 <script>
 {
 const SHOP_PHONE='992020277878';
+// Пайванди пардохти Душанбе Сити; {s} ба маблағи фармоиш иваз мешавад
+const PAY_URL='https://pay.dc.tj/?a=9762000206544727&s={s}&c=card_4&f1=133';
+let paid=false;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toFixed(2).replace('.',',')+' с.';
@@ -238,6 +256,9 @@ function cartView(){
   $('items').innerHTML=ks.length?ks.map(k=>{const p=all[k];s+=p[1]*cart[k];return `<div class="it"><span class="n">${esc(p[0])}</span><b>${fmt(p[1]*cart[k])}</b><div class="qty"><button data-d="${k}" aria-label="Кам">−</button><span>${cart[k]}</span><button data-u="${k}" aria-label="Зиёд">+</button></div></div>`}).join(''):'<div class="empty">Сабад холӣ аст</div>';
   $('cartCount').textContent=cnt;
   $('sum').textContent=$('sum2').textContent=fmt(s);
+  $('payBtn').href=PAY_URL.replace('{s}',s.toFixed(2));
+  $('payBtn').classList.toggle('dis',!cnt);
+  if(!cnt){paid=false;$('st1').className='st on';$('st2').className='st';$('send').classList.add('off')}
   $('fab').hidden=!cnt||!$('dlg').hidden;
   $('fabTxt').textContent=cnt+' дору · '+fmt(s);
   $('send').href='https://wa.me/'+SHOP_PHONE+'?text='+encodeURIComponent(orderText());
@@ -245,7 +266,7 @@ function cartView(){
 function orderText(){
   let s=0;
   const lines=Object.keys(cart).filter(k=>all[k]).map((k,n)=>{const p=all[k];s+=p[1]*cart[k];return `${n+1}. ${p[0]} × ${cart[k]} = ${fmt(p[1]*cart[k])}`});
-  return ['Фармоиш аз Дорухона онлайн',...lines,'Ҳамагӣ: '+fmt(s),'Пардохт: тавассути Душанбе Сити ба 02 02 778 78 гузаронида шуд','Ном: '+$('cname').value,'Телефон: '+$('cphone').value,'Суроға: '+$('caddr').value].join('\n');
+  return ['Фармоиш аз Дорухона онлайн',...lines,'Ҳамагӣ: '+fmt(s),'Пардохт: тавассути Душанбе Сити анҷом дода шуд (чек замима мешавад)','Ном: '+$('cname').value,'Телефон: '+$('cphone').value,'Суроға: '+$('caddr').value].join('\n');
 }
 const open=()=>{$('dlg').hidden=false;cartView()},close=()=>{$('dlg').hidden=true;cartView()};
 $('list').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const i=b.dataset.i;cart[i]=(cart[i]||0)+1;save();b.classList.add('in');b.textContent='Дар сабад · '+cart[i];cartView()});
@@ -259,7 +280,7 @@ $('close').addEventListener('click',close);
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').hidden)close()});
 ['cname','cphone','caddr'].forEach(i=>$(i).addEventListener('input',cartView));
-$('copyNum').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('020277878');$('copyNum').textContent='Нусха гирифта шуд'}catch(e){$('copyNum').textContent='Рақамро дастӣ нависед'}});
+$('payBtn').addEventListener('click',()=>{paid=true;$('st1').className='st done';$('st2').className='st on';$('send').classList.remove('off')});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(orderText());$('copy').textContent='Нусха гирифта шуд'}catch(e){$('copy').textContent='Нусха гирифта нашуд'}});
 $('chips').innerHTML=['Парацетамол','Нурофен','Витамин','Цефтриаксон','Омепразол'].map(t=>`<button type="button">${t}</button>`).join('');
 addEventListener('claude:export',e=>e.detail.setRows('#list',all.map(p=>({'Дору':p[0],'Нарх (сомонӣ)':p[1]}))));
