@@ -176,7 +176,7 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 .pf input{border:1px solid var(--line);border-radius:12px;padding:13px;font-size:16px;background:var(--card);color:var(--ink)}
 .total{background:linear-gradient(150deg,#3b2fd1,#5146e8);color:#fff;border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
 .total span{color:#d6d3ff}
-.total b{font-size:28px;font-weight:800;color:var(--gold)}
+.total b{font-size:clamp(20px,6vw,28px);font-weight:800;color:var(--gold);white-space:nowrap}
 .warn{display:flex;gap:10px;align-items:flex-start;background:light-dark(#eafaf0,#10301f);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;font-size:15px;font-weight:600}
 .warn i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#0b2a17;display:grid;place-items:center;font-weight:800}
 .st{display:grid;grid-template-columns:36px 1fr;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
@@ -194,6 +194,11 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 .btn.dis{opacity:.45;pointer-events:none}
 .lim{background:light-dark(#fff0f0,#3a1518);color:light-dark(#b3261e,#ffb4ab);border:1px solid light-dark(#f3b8b3,#7a2a2a);border-radius:14px;padding:12px 14px;font-weight:700;font-size:15px}
 .lim[hidden]{display:none}
+.total small{display:block;color:#8ef0b3;font-weight:700;font-size:13px;margin-top:2px}
+.total small[hidden]{display:none}
+.total s{opacity:.7}
+.dhint{background:light-dark(#eafaf0,#10301f);color:light-dark(#1d7a45,#8ef0b3);border:1px dashed #4cc97a;border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px;text-align:center}
+.dhint[hidden]{display:none}
 .limn{font-size:13px;color:var(--mut);text-align:center}
 .copy{background:none;color:var(--mut);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700}
 </style>
@@ -206,7 +211,8 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 <div class="scrollp">
 <div class="items" id="items"></div>
 <div class="pf">
-<div class="total"><span>Ҳамагӣ барои пардохт</span><b id="sum">0 с.</b></div>
+<div class="total"><span>Ҳамагӣ барои пардохт<small id="disc" hidden></small></span><b id="sum">0 с.</b></div>
+<div class="dhint" id="dhint" hidden></div>
 <div class="warn"><i>!</i><span>Фармоиш танҳо <u>пас аз пардохт</u> қабул мешавад. Аввал пардохт кунед, баъд фармоишро ба WhatsApp фиристед.</span></div>
 <input id="cname" placeholder="Номи шумо" autocomplete="name">
 <input id="cphone" type="tel" placeholder="Телефон" autocomplete="tel">
@@ -216,7 +222,7 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 <a class="btn paybtn" id="payBtn" href="#" target="_blank" rel="noopener">Пардохт кардан · <span id="sum2">0 с.</span></a></div>
 <div class="st" id="st2"><b>2</b><h3>Фармоишро фиристед</h3><p>Акси чеки пардохтро низ замима кунед</p>
 <a class="btn send off" id="send" href="#" target="_blank" rel="noopener">Ман пардохт кардам: WhatsApp</a></div>
-<span class="note">WhatsApp: 02 02 778 78 · Фармоиш аз 300 то 10&nbsp;000 сомонӣ</span>
+<span class="note">WhatsApp: 02 02 778 78 · Аз 300 сомонӣ · аз 10&nbsp;000 тахфифи 3%</span>
 <button class="copy" id="copy" type="button">Нусхаи фармоиш</button>
 </div>
 </div>
@@ -229,7 +235,8 @@ const SHOP_PHONE='992020277878';
 // Пайванди пардохти Душанбе Сити; {s} ба маблағи фармоиш иваз мешавад
 const PAY_URL='https://pay.dc.tj/?a=9762000206544727&s={s}&c=card_4&f1=133';
 let paid=false;
-const MIN_ORDER=300,MAX_ORDER=10000;
+const MIN_ORDER=300,DISC_FROM=10000,DISC=0.03;
+const calc=s=>{const d=s>=DISC_FROM?Math.round(s*DISC*100)/100:0;return {d,pay:Math.round((s-d)*100)/100}};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toFixed(2).replace('.',',')+' с.';
@@ -306,22 +313,28 @@ function cartView(){
   const cnt=ks.reduce((a,k)=>a+cart[k],0);let s=0;
   $('items').innerHTML=ks.length?ks.map(k=>{const p=all[k];s+=p[1]*cart[k];return `<div class="it"><span class="n">${esc(p[0])}</span><b>${fmt(p[1]*cart[k])}</b><div class="qty"><button data-d="${k}" aria-label="Кам">−</button><span>${cart[k]}</span><button data-u="${k}" aria-label="Зиёд">+</button></div></div>`}).join(''):'<div class="empty">Сабад холӣ аст</div>';
   $('cartCount').textContent=cnt;
-  $('sum').textContent=$('sum2').textContent=fmt(s);
-  $('payBtn').href=PAY_URL.replace('{s}',s.toFixed(2));
-  const ok=s>=MIN_ORDER&&s<=MAX_ORDER;
+  const {d,pay}=calc(s);
+  $('sum').textContent=$('sum2').textContent=fmt(pay);
+  $('disc').hidden=!d;
+  $('disc').innerHTML=d?`<s>${fmt(s)}</s> · тахфифи 3%: −${fmt(d)}`:'';
+  $('dhint').hidden=!(s>=MIN_ORDER&&s<DISC_FROM&&s>=DISC_FROM*0.7);
+  $('dhint').textContent=`Боз ${fmt(DISC_FROM-s)} илова кунед ва 3% тахфиф гиред`;
+  $('payBtn').href=PAY_URL.replace('{s}',pay.toFixed(2));
+  const ok=s>=MIN_ORDER;
   $('payBtn').classList.toggle('dis',!ok);
   $('lim').hidden=!cnt||ok;
-  $('lim').textContent=s<MIN_ORDER?`Фармоиши ҳадди ақал ${MIN_ORDER} сомонӣ. Боз ${fmt(MIN_ORDER-s)} илова кунед.`:`Фармоиши ҳадди аксар ${MAX_ORDER.toLocaleString('ru-RU')} сомонӣ. Лутфан ${fmt(s-MAX_ORDER)} кам кунед.`;
+  $('lim').textContent=`Фармоиши ҳадди ақал ${MIN_ORDER} сомонӣ. Боз ${fmt(MIN_ORDER-s)} илова кунед.`;
   if(!ok&&paid){paid=false;$('st1').className='st on';$('st2').className='st';$('send').classList.add('off')}
   if(!cnt){paid=false;$('st1').className='st on';$('st2').className='st';$('send').classList.add('off')}
   $('fab').hidden=!cnt||!$('dlg').hidden;
-  $('fabTxt').textContent=cnt+' дору · '+fmt(s)+(s<MIN_ORDER?' · боз '+fmt(MIN_ORDER-s):'');
+  $('fabTxt').textContent=cnt+' дору · '+fmt(calc(s).pay)+(s<MIN_ORDER?' · боз '+fmt(MIN_ORDER-s):calc(s).d?' · −3%':'');
   $('send').href='https://wa.me/'+SHOP_PHONE+'?text='+encodeURIComponent(orderText());
 }
 function orderText(){
   let s=0;
   const lines=Object.keys(cart).filter(k=>all[k]).map((k,n)=>{const p=all[k];s+=p[1]*cart[k];return `${n+1}. ${p[0]} × ${cart[k]} = ${fmt(p[1]*cart[k])}`});
-  return ['Фармоиш аз Дорухона онлайн',...lines,'Ҳамагӣ: '+fmt(s),'Пардохт: тавассути Душанбе Сити анҷом дода шуд (чек замима мешавад)','Ном: '+$('cname').value,'Телефон: '+$('cphone').value,'Суроға: '+$('caddr').value].join('\n');
+  const {d,pay}=calc(s);
+  return ['Фармоиш аз Дорухона онлайн',...lines,...(d?['Ҷамъ: '+fmt(s),'Тахфифи 3%: −'+fmt(d)]:[]),'Барои пардохт: '+fmt(pay),'Пардохт: тавассути Душанбе Сити анҷом дода шуд (чек замима мешавад)','Ном: '+$('cname').value,'Телефон: '+$('cphone').value,'Суроға: '+$('caddr').value].join('\n');
 }
 const open=()=>{$('dlg').hidden=false;cartView()},close=()=>{$('dlg').hidden=true;cartView()};
 $('list').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
