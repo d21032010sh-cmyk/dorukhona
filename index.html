@@ -229,8 +229,8 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toFixed(2).replace('.',',')+' с.';
 let all=[],keys=[],shown=[],limit=40,cart={};
-try{cart=JSON.parse(localStorage.getItem('cart')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('cart',JSON.stringify(cart))}catch(e){}};
+try{cart=JSON.parse(localStorage.getItem('cart2')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('cart2',JSON.stringify(cart))}catch(e){}};
 
 // Ҳарфҳоро яксон мекунем: тоҷикӣ, лотинӣ, садонокҳои шабеҳ
 const LAT={a:'а',b:'б',c:'к',d:'д',e:'е',f:'ф',g:'г',h:'х',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'к',r:'р',s:'с',t:'т',u:'у',v:'в',w:'в',x:'кс',y:'й',z:'з'};
