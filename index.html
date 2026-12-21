@@ -192,6 +192,9 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 .send{background:#1fa855;color:#fff}
 .send.off{background:var(--soft);color:var(--mut);pointer-events:none}
 .btn.dis{opacity:.45;pointer-events:none}
+.lim{background:light-dark(#fff0f0,#3a1518);color:light-dark(#b3261e,#ffb4ab);border:1px solid light-dark(#f3b8b3,#7a2a2a);border-radius:14px;padding:12px 14px;font-weight:700;font-size:15px}
+.lim[hidden]{display:none}
+.limn{font-size:13px;color:var(--mut);text-align:center}
 .copy{background:none;color:var(--mut);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700}
 </style>
 <div class="toast" id="toast" role="status"></div>
@@ -208,11 +211,12 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 <input id="cname" placeholder="Номи шумо" autocomplete="name">
 <input id="cphone" type="tel" placeholder="Телефон" autocomplete="tel">
 <input id="caddr" placeholder="Суроға барои расондан" autocomplete="street-address">
+<div class="lim" id="lim" hidden></div>
 <div class="st on" id="st1"><b>1</b><h3>Пардохт бо Душанбе Сити</h3><p>Маблағ худкор гузошта мешавад</p>
 <a class="btn paybtn" id="payBtn" href="#" target="_blank" rel="noopener">Пардохт кардан · <span id="sum2">0 с.</span></a></div>
 <div class="st" id="st2"><b>2</b><h3>Фармоишро фиристед</h3><p>Акси чеки пардохтро низ замима кунед</p>
 <a class="btn send off" id="send" href="#" target="_blank" rel="noopener">Ман пардохт кардам: WhatsApp</a></div>
-<span class="note">WhatsApp: 02 02 778 78</span>
+<span class="note">WhatsApp: 02 02 778 78 · Фармоиш аз 300 то 10&nbsp;000 сомонӣ</span>
 <button class="copy" id="copy" type="button">Нусхаи фармоиш</button>
 </div>
 </div>
@@ -225,6 +229,7 @@ const SHOP_PHONE='992020277878';
 // Пайванди пардохти Душанбе Сити; {s} ба маблағи фармоиш иваз мешавад
 const PAY_URL='https://pay.dc.tj/?a=9762000206544727&s={s}&c=card_4&f1=133';
 let paid=false;
+const MIN_ORDER=300,MAX_ORDER=10000;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toFixed(2).replace('.',',')+' с.';
@@ -303,10 +308,14 @@ function cartView(){
   $('cartCount').textContent=cnt;
   $('sum').textContent=$('sum2').textContent=fmt(s);
   $('payBtn').href=PAY_URL.replace('{s}',s.toFixed(2));
-  $('payBtn').classList.toggle('dis',!cnt);
+  const ok=s>=MIN_ORDER&&s<=MAX_ORDER;
+  $('payBtn').classList.toggle('dis',!ok);
+  $('lim').hidden=!cnt||ok;
+  $('lim').textContent=s<MIN_ORDER?`Фармоиши ҳадди ақал ${MIN_ORDER} сомонӣ. Боз ${fmt(MIN_ORDER-s)} илова кунед.`:`Фармоиши ҳадди аксар ${MAX_ORDER.toLocaleString('ru-RU')} сомонӣ. Лутфан ${fmt(s-MAX_ORDER)} кам кунед.`;
+  if(!ok&&paid){paid=false;$('st1').className='st on';$('st2').className='st';$('send').classList.add('off')}
   if(!cnt){paid=false;$('st1').className='st on';$('st2').className='st';$('send').classList.add('off')}
   $('fab').hidden=!cnt||!$('dlg').hidden;
-  $('fabTxt').textContent=cnt+' дору · '+fmt(s);
+  $('fabTxt').textContent=cnt+' дору · '+fmt(s)+(s<MIN_ORDER?' · боз '+fmt(MIN_ORDER-s):'');
   $('send').href='https://wa.me/'+SHOP_PHONE+'?text='+encodeURIComponent(orderText());
 }
 function orderText(){
