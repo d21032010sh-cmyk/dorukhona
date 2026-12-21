@@ -57,7 +57,7 @@ button,input{font:inherit}button{cursor:pointer}
 <p>Номро ҳатто бо хато нависед, мо монандашро меёбем. Бо Душанбе Сити пардохт кунед ва фармоишро бо WhatsApp фиристед.</p>
 <form class="search" id="sf" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5146e8" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Масалан: нурафен, парацитамол…" autocomplete="off" aria-label="Ҷустуҷӯи дору"></form>
 <div class="chips" id="chips"></div>
-<div class="facts"><div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8ef0b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Расондан<br>ба хона</span></div><div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8ef0b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Пардохт бо<br>Душанбе Сити</span></div><div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8ef0b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Доруҳои<br>босифат</span></div></div>
+<div class="facts"><div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8ef0b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Аз 1000 с.<br>расондан ройгон</span></div><div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8ef0b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Пардохт бо<br>Душанбе Сити</span></div><div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8ef0b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Доруҳои<br>босифат</span></div></div>
 </div>
 <div class="art"><svg viewBox="0 0 400 340" role="img" aria-label="Қуттии дору ва ҳаб">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ef0b3"/><stop offset="1" stop-color="#3bb46a"/></linearGradient></defs>
@@ -213,7 +213,7 @@ footer .wrap{padding:22px 18px;display:flex;justify-content:space-between;gap:12
 <a class="btn paybtn" id="payBtn" href="#" target="_blank" rel="noopener">Пардохт кардан · <span id="sum2">0 с.</span></a></div>
 <div class="st" id="st2"><b>2</b><h3>Фармоишро фиристед</h3><p>Акси чеки пардохтро низ замима кунед</p>
 <a class="btn send off" id="send" href="#" target="_blank" rel="noopener">Ман пардохт кардам: WhatsApp</a></div>
-<span class="note">WhatsApp: 02 02 778 78 · Аз 300 сомонӣ · аз 10&nbsp;000 тахфифи 3%</span>
+<span class="note">WhatsApp: 02 02 778 78 · Аз 300 с. · аз 1&nbsp;000 бурдарасонӣ ройгон · аз 5&nbsp;000 −3%</span>
 <button class="copy" id="copy" type="button">Нусхаи фармоиш</button>
 </div>
 </div>
@@ -226,7 +226,7 @@ const SHOP_PHONE='992020277878';
 // Пайванди пардохти Душанбе Сити; {s} ба маблағи фармоиш иваз мешавад
 const PAY_URL='https://pay.dc.tj/?a=9762000206544727&s={s}&c=card_4&f1=133';
 let paid=false;
-const MIN_ORDER=300,DISC_FROM=10000,DISC=0.03;
+const MIN_ORDER=300,FREE_DEL=1000,DISC_FROM=5000,DISC=0.03;
 const calc=s=>{const d=s>=DISC_FROM?Math.round(s*DISC*100)/100:0;return {d,pay:Math.round((s-d)*100)/100}};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -308,8 +308,8 @@ function cartView(){
   $('sum').textContent=$('sum2').textContent=fmt(pay);
   $('disc').hidden=!d;
   $('disc').innerHTML=d?`<s>${fmt(s)}</s> · тахфифи 3%: −${fmt(d)}`:'';
-  $('dhint').hidden=!(s>=MIN_ORDER&&s<DISC_FROM&&s>=DISC_FROM*0.7);
-  $('dhint').textContent=`Боз ${fmt(DISC_FROM-s)} илова кунед ва 3% тахфиф гиред`;
+  const msg=s<MIN_ORDER?'':s<FREE_DEL?`🚚 Боз ${fmt(FREE_DEL-s)} илова кунед, бурдарасонӣ ройгон мешавад`:s<DISC_FROM?`✓ Бурдарасонӣ ройгон · Боз ${fmt(DISC_FROM-s)} илова кунед ва 3% тахфиф гиред`:'✓ Бурдарасонӣ ройгон · Тахфифи 3% дохил шуд';
+  $('dhint').hidden=!msg;$('dhint').textContent=msg;
   $('payBtn').href=PAY_URL.replace('{s}',pay.toFixed(2));
   const ok=s>=MIN_ORDER;
   $('payBtn').classList.toggle('dis',!ok);
@@ -325,7 +325,7 @@ function orderText(){
   let s=0;
   const lines=Object.keys(cart).filter(k=>all[k]).map((k,n)=>{const p=all[k];s+=p[1]*cart[k];return `${n+1}. ${p[0]} × ${cart[k]} = ${fmt(p[1]*cart[k])}`});
   const {d,pay}=calc(s);
-  return ['Фармоиш аз Дорухона онлайн',...lines,...(d?['Ҷамъ: '+fmt(s),'Тахфифи 3%: −'+fmt(d)]:[]),'Барои пардохт: '+fmt(pay),'Пардохт: тавассути Душанбе Сити анҷом дода шуд (чек замима мешавад)','Ном: '+$('cname').value,'Телефон: '+$('cphone').value,'Суроға: '+$('caddr').value].join('\n');
+  return ['Фармоиш аз Дорухона онлайн',...lines,...(d?['Ҷамъ: '+fmt(s),'Тахфифи 3%: −'+fmt(d)]:[]),'Барои пардохт: '+fmt(pay),'Бурдарасонӣ: '+(s>=FREE_DEL?'ройгон':'пулакӣ (нархаш ҳангоми тасдиқ гуфта мешавад)'),'Пардохт: тавассути Душанбе Сити анҷом дода шуд (чек замима мешавад)','Ном: '+$('cname').value,'Телефон: '+$('cphone').value,'Суроға: '+$('caddr').value].join('\n');
 }
 const open=()=>{$('dlg').hidden=false;cartView()},close=()=>{$('dlg').hidden=true;cartView()};
 $('list').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
